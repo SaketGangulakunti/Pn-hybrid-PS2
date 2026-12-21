@@ -13,5 +13,13 @@ Toolchain components provisioned by tools/fetch-toolchain.sh into
 third_party/toolchain are covered by their own upstream licenses (see
 tools/manifests/toolchain.manifest); none of them contain game content.
 
+Windows-only build dependencies fetched by tools/fetch-win-deps.sh into
+third_party/win-dl (SHA-256 pinned; not distributed in the source zip,
+not linked into Linux builds):
+  - SQLite amalgamation 3.55.0 (public domain) - the DB backend of the
+    cross-built pnrecomp.exe
+  - miniz 3.0.2 (MIT, github.com/richgel999/miniz) - .gz disc-input
+    decompression in the Windows build (Linux uses the system zlib)
+
 This project is a hardware-behavior research and binary-translation study
 tool. It contains no copyrighted game content and no BIOS images.
