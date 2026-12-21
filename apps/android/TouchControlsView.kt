@@ -44,7 +44,12 @@ class TouchControlsView @JvmOverloads constructor(
     private val paintFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val paintStroke = Paint(Paint.ANTI_ALIAS_FLAG)
     private val paintLabel = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE; textSize = 28f; textAlign = Paint.Align.CENTER
+        color = Color.WHITE
+        // density-scaled so labels stay readable on modern phones (the old
+        // fixed 28px was ~9dp - nearly invisible on high-density screens)
+        textSize = 30f * resources.displayMetrics.density
+        textAlign = Paint.Align.CENTER
+        setShadowLayer(4f, 1f, 1f, 0xFF000000.toInt())
     }
 
     private val REGION_DPAD = 0

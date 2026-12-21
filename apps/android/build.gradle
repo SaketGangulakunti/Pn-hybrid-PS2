@@ -14,7 +14,7 @@ android {
         minSdk 28          // Vulkan 1.1 + vulkan compute widely available
         targetSdk 34
         versionCode 1
-        versionName "1.1.0"
+        versionName "1.4.0"
         externalNativeBuild {
             cmake {
                 // generated/pn_blocks.s + pn_image.bin are placed by
@@ -52,6 +52,14 @@ android {
     // the ELF-shaped binaries the pipeline ships never need packaging
     packagingOptions {
         resources { excludes += ['META-INF/*', 'pn_image.bin'] }
+    }
+    // disc images and their split parts (assets/disc/parts/*.bin) must be
+    // stored UNCOMPRESSED inside the APK: they are mmapped / streamed
+    // directly, and the first-launch merge reads them sequentially -
+    // inflating 1+ GiB on every read would double the storage cost and
+    // halve the install speed.
+    androidResources {
+        noCompress.addAll(['iso', 'bin'])
     }
     sourceSets {
         main {

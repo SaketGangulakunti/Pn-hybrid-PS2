@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#000000">
 
     <SurfaceView
         android:id="@+id/gs_surface"
@@ -13,6 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- menu bar (top-right): large readable buttons -->
     <LinearLayout
         android:id="@+id/menu_bar"
         android:layout_width="wrap_content"
@@ -20,26 +22,114 @@
         android:layout_alignParentTop="true"
         android:layout_alignParentEnd="true"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:padding="10dp">
 
         <Button
             android:id="@+id/btnMenu"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/menu" />
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/btn_bg"
+            android:minWidth="88dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:text="@string/menu"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp" />
 
         <Button
             android:id="@+id/btnSettings"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/btn_bg"
+            android:minWidth="88dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
             android:text="@string/settings"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btnStats"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:background="@drawable/btn_bg"
+            android:minWidth="88dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
             android:text="@string/stats"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
             android:visibility="gone" />
     </LinearLayout>
+
+    <!-- status overlay (top-left): boot/install progress + persistent HUD.
+         Never a blank screen: every install, merge and boot state is
+         visible here with high-contrast text. -->
+    <LinearLayout
+        android:id="@+id/status_panel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentStart="true"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/panel_bg"
+        android:orientation="vertical"
+        android:paddingLeft="14dp"
+        android:paddingRight="14dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:id="@+id/status_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:shadowColor="#000000"
+            android:shadowDx="1"
+            android:shadowDy="1"
+            android:shadowRadius="3" />
+
+        <TextView
+            android:id="@+id/status_detail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="#A8E8D0"
+            android:textSize="13sp"
+            android:shadowColor="#000000"
+            android:shadowDx="1"
+            android:shadowDy="1"
+            android:shadowRadius="3" />
+
+        <ProgressBar
+            android:id="@+id/status_spin"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="220dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:indeterminate="false"
+            android:progress="0"
+            android:progressTint="#31C48D" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/hud"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentStart="true"
+        android:layout_marginStart="14dp"
+        android:layout_marginBottom="10dp"
+        android:textColor="#D0FFFFFF"
+        android:textSize="12sp"
+        android:shadowColor="#000000"
+        android:shadowDx="1"
+        android:shadowDy="1"
+        android:shadowRadius="4" />
 </RelativeLayout>

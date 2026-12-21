@@ -12,5 +12,19 @@
     <string name="msaa_off">Off</string>
     <string name="msaa_2x">2x MSAA</string>
     <string name="msaa_4x">4x MSAA</string>
-    <string name="stats_fmt">native blocks: %1$d\nfallback blocks: %2$d\nexit code: 0x%3$x\nmailbox: %4$s</string>
+    <string name="stats_fmt">native blocks: %1$d\nfallback blocks: %2$d\ncycles: %3$d\nexit code: 0x%4$x\nmailbox: %5$s</string>
+
+    <!-- boot / status overlay -->
+    <string name="status_installing">Installing project…</string>
+    <string name="status_noproject">No recompiled project in this APK.
+\nThis is the empty template build: recompile a disc
+\n(ELF or ISO) with pnrecomp / pn-gui and package it,
+\nthen the app boots the generated blocks.</string>
+    <string name="status_running">Running</string>
+    <string name="status_failed">Install failed: %1$s</string>
+    <string name="status_discfail">Disc install failed: %1$s</string>
+    <string name="status_bootfail">Runtime boot failed: %1$s</string>
+    <string name="status_native">Native runtime error: %1$s</string>
+    <string name="hud_fmt">native %1$d / fallback %2$d blocks  (%3$.0f%% EE native)</string>
+    <string name="hud_nodisc">no disc: fallback CDVD/streams unavailable</string>
 </resources>

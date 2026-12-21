@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pn-hybrid launcher icon: stylized EE block arrow on a dark plate.
+     Vector-only (minSdk 28) so the template needs no binary assets. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#101418"
+        android:pathData="M8,8h92a8,8 0 0 1 8,8v76a8,8 0 0 1 -8,8h-92a8,8 0 0 1 -8,-8v-76a8,8 0 0 1 8,-8z" />
+    <path
+        android:fillColor="#31C48D"
+        android:pathData="M30,26h12v14h14v-14h12v56h-12v-30h-14v30h-12z" />
+    <path
+        android:fillColor="#5B8DEF"
+        android:pathData="M72,26c-6,0 -11,5 -11,11v34c0,6 5,11 11,11h2c6,0 11,-5 11,-11v-8h-11v6h-1v-28h1v6h11v-10c0,-6 -5,-11 -11,-11z" />
+</vector>

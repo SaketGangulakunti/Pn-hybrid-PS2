@@ -21,6 +21,9 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
+#include <atomic>   /* std::atomic_int: stdatomic.h alone is not portable
+                       across NDK libc++ configurations */
+
 #include "gs_vulkan.h"
 #include "pnrt/pn_disc.h"
 #include "pnrt/pnrt.h"
@@ -29,7 +32,7 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "pnhybrid", __VA_ARGS__)
 
 static pthread_t g_ee_thread;
-static atomic_int g_ee_run = 0;
+static std::atomic_int g_ee_run(0);
 static pn_ee_state* g_state = 0;
 static uint8_t* g_ram = 0;       /* 16-byte aligned, 32 MB */
 static uint8_t* g_scratch = 0;
@@ -57,14 +60,14 @@ static void* ee_thread_main(void*) {
 }
 
 static void ensure_started() {
-  if (g_ee_run) return;
+  if (g_ee_run.load()) return;
   if (!g_state) {
-    g_ram = aligned_alloc(16, PNRT_RAM_SIZE);
-    g_scratch = calloc(1, PNRT_SCRATCH_SIZE);
-    g_state = calloc(1, sizeof(pn_ee_state));
+    g_ram = (uint8_t*)aligned_alloc(16, PNRT_RAM_SIZE);
+    g_scratch = (uint8_t*)calloc(1, PNRT_SCRATCH_SIZE);
+    g_state = (pn_ee_state*)calloc(1, sizeof(pn_ee_state));
     pnrt_init(g_state, g_ram, g_scratch);
   }
-  g_ee_run = 1;
+  g_ee_run.store(1);
   pthread_create(&g_ee_thread, 0, ee_thread_main, 0);
 }
 

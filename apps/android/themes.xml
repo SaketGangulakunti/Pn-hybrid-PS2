@@ -2,5 +2,9 @@
 <resources>
     <style name="Theme.PnHybrid" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">#000000</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#B8C4CC</item>
+        <item name="colorAccent">#31C48D</item>
+        <item name="android:colorAccent">#31C48D</item>
     </style>
 </resources>

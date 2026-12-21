@@ -12,6 +12,9 @@
 #include <android/log.h>
 #include <string.h>
 #include <vulkan/vulkan.h>
+#include <vulkan/vulkan_android.h>   /* Android surface extension (must
+                                         follow vulkan.h) */
+#include <android/native_window.h>    /* ANativeWindow typedef */
 
 #include <stdlib.h>
 
@@ -190,7 +193,7 @@ static int build_render(void) {
 
   VkRenderPassCreateInfo rpi = {0};
   rpi.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-  rpi.attachmentCount = 1;
+  rpi.attachmentCount = (samples != VK_SAMPLE_COUNT_1_BIT) ? 2 : 1;
   rpi.pAttachments = att;
   rpi.subpassCount = 1;
   rpi.pSubpasses = &sp;
@@ -395,6 +398,7 @@ int gsvk_init(ANativeWindow* window) {
 
   swap_ext_ = ext;
   vkGetSwapchainImagesKHR(dev_, swap_, &swap_count_, 0);
+  if (swap_count_ > FRAMES) swap_count_ = FRAMES;  /* imgs[] is FRAMES deep */
   VkImage imgs[FRAMES];
   vkGetSwapchainImagesKHR(dev_, swap_, &swap_count_, imgs);
   for (uint32_t i = 0; i < swap_count_ && i < FRAMES; i++) {
@@ -469,7 +473,12 @@ void gsvk_render_frame(void) {
   vkBeginCommandBuffer(cb, &bi);
 
   /* 1. render the GS target at (640x448)*scale with N samples */
-  VkClearValue clear = {{{{0.05f, 0.07f, 0.12f, 1.0f}}}};
+  VkClearValue clear;
+  memset(&clear, 0, sizeof clear);
+  clear.color.float32[0] = 0.05f;
+  clear.color.float32[1] = 0.07f;
+  clear.color.float32[2] = 0.12f;
+  clear.color.float32[3] = 1.0f;
   VkRenderPassBeginInfo rb = {0};
   rb.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
   rb.renderPass = rp_;
@@ -489,7 +498,7 @@ void gsvk_render_frame(void) {
   vkCmdEndRenderPass(cb);
 
   /* 2. upscale: bilinear blit GS target -> swapchain image */
-  VkImage gs_src_ = (msaa_ != 1) ? gs_resolve_ : gs_img_;
+  VkImage gs_src = (msaa_ != 1) ? gs_resolve_ : gs_img_;   /* render pass finalLayout = TRANSFER_SRC_OPTIMAL */
 
   VkImageMemoryBarrier b2 = {0};
   b2.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
@@ -500,11 +509,11 @@ void gsvk_render_frame(void) {
   b2.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
   b2.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
   b2.image = swap_img_[idx];
-  b2.subresourceRange = b1.subresourceRange;
+  b2.subresourceRange = (VkImageSubresourceRange){
+      VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
 
   vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
                        VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, 0, 0, 0, 1, &b2);
-  (void)gs_src_;
 
   VkImageBlit blit = {0};
   blit.srcSubresource = (VkImageSubresourceLayers){
@@ -514,7 +523,6 @@ void gsvk_render_frame(void) {
   blit.dstSubresource = blit.srcSubresource;
   blit.dstOffsets[1] = (VkOffset3D){(int32_t)swap_ext_.width,
                                    (int32_t)swap_ext_.height, 1};
-  VkImage gs_src = (msaa_ != 1) ? gs_resolve_ : gs_img_;
   vkCmdBlitImage(cb, gs_src, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                  swap_img_[idx], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1,
                  &blit, VK_FILTER_LINEAR);   /* <- upscaler filter */
@@ -526,7 +534,8 @@ void gsvk_render_frame(void) {
   b4.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
   b4.newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
   b4.image = swap_img_[idx];
-  b4.subresourceRange = b1.subresourceRange;
+  b4.subresourceRange = (VkImageSubresourceRange){
+      VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
   vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_TRANSFER_BIT,
                        VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0, 0, 0, 0, 0, 1,
                        &b4);
