@@ -1,0 +1,17 @@
+pn-hybrid
+Copyright (C) 2026 pn-hybrid contributors
+
+This product includes software developed as part of the pn-hybrid project
+(GPL-3.0-or-later).
+
+Open-source components integrated by the user (NOT distributed here):
+  - Play! (https://github.com/jpd002/Play-) - GPL-3.0-or-later
+    Used as the fallback emulation core (EE/VU/GS/IOP/SPU2 modules and the
+    BIOS-free HLE boot layer). Sourced by scripts/fetch-cores.sh.
+
+Toolchain components provisioned by tools/fetch-toolchain.sh into
+third_party/toolchain are covered by their own upstream licenses (see
+tools/manifests/toolchain.manifest); none of them contain game content.
+
+This project is a hardware-behavior research and binary-translation study
+tool. It contains no copyrighted game content and no BIOS images.
