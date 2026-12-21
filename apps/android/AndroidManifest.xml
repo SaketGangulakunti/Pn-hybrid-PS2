@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  pn-hybrid Android app: hosts the hybrid runtime (recompiled EE blocks +
+  fallback cores) with a Vulkan GS surface, on-screen touch controls,
+  1x-4x internal-resolution upscaler and MSAA antialiasing.
+  No copyrighted content is included; users load their own recompiled
+  projects (see ProjectInstaller).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.hardware.vulkan.compute"
+                  android:required="true" />
+    <uses-feature android:name="android.hardware touchscreen"
+                  android:required="false" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.PnHybrid"
+        android:allowBackup="false">
+
+        <activity android:name=".MainActivity"
+                  android:exported="true"
+                  android:screenOrientation="landscape"
+                  android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".SettingsActivity"
+                  android:label="@string/settings_title"
+                  android:exported="false" />
+    </application>
+</manifest>

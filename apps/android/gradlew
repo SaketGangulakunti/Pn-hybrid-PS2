@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Gradle launcher shim. The full gradlew + wrapper jar are materialized by
+# tools/fetch-toolchain.sh (part of the Peanuts bundle) so no network is
+# needed after provisioning. This shim keeps the repo self-describing.
+set -e
+if [ ! -f "$(dirname "$0")/gradle/wrapper/gradle-wrapper.jar" ]; then
+    echo "pn-hybrid: gradle wrapper not provisioned yet."
+    echo "run:  tools/fetch-toolchain.sh   (downloads Gradle + SDK/NDK into"
+    echo "      third_party/toolchain and installs the wrapper), or use the"
+    echo "      Peanuts offline bundle."
+    exit 1
+fi
+exec sh "$(dirname "$0")/gradlew.orig" "$@"

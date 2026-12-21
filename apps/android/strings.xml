@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">pn-hybrid</string>
+    <string name="menu">Menu</string>
+    <string name="settings">Settings</string>
+    <string name="stats">Stats</string>
+    <string name="settings_title">Renderer settings</string>
+    <string name="stats_title">Hybrid runtime statistics</string>
+    <string name="scale_label">Internal resolution upscaler (GS)</string>
+    <string name="scale_fmt">%1$dx internal resolution</string>
+    <string name="msaa_label">Antialiasing (MSAA)</string>
+    <string name="msaa_off">Off</string>
+    <string name="msaa_2x">2x MSAA</string>
+    <string name="msaa_4x">4x MSAA</string>
+    <string name="stats_fmt">native blocks: %1$d\nfallback blocks: %2$d\nexit code: 0x%3$x\nmailbox: %4$s</string>
+</resources>
