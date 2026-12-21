@@ -47,6 +47,10 @@ commands:
       extract one file (default name = the cdrom basename)
   iso cat IMAGE CROMPATH
       dump a disc file to stdout
+  iso build ELF -o IMAGE [--volume-id V] [--boot-name NAME]
+      wrap a big-endian EE ELF into a minimal bootable disc image
+      (SYSTEM.CNF + boot ELF at the root; the shared test-ROM builder
+      behind the GUI's "Make test ROM" button)
 
   batch <dir> -o OUTROOT [--profile P]
       recompile every supported input in <dir> into OUTROOT/<name>/

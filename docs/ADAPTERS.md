@@ -43,3 +43,23 @@ Contract (see runtime/include/pnrt/pnrt.h):
 2. register with `pnrt_set_fallback(s, my_core, "mycore")`
 3. profile your core's coverage in the compat DB (`runs.kind` /
    `bbots.fallback_rate`)
+
+### Disc installation on Android (1.4.0)
+
+The APK pipeline embeds the retained disc image in **APK assets** so the
+packaged app is self-contained:
+
+| disc size (normalized) | assets layout | on-device install |
+| --- | --- | --- |
+| <= 1 GiB | `disc/game.iso` (single asset, stored uncompressed) | copied to `filesDir/disc/game.iso` on first launch |
+| 1 GiB .. 4.5 GiB | `disc/parts/pNNN.bin` (256 MiB chunks + `disc.json` manifest with per-part SHA-256) | **merged on first launch**: every part is streamed into `filesDir/disc/game.iso`, verified against its manifest SHA-256, then the runtime mmaps it (`pnrt_install_disc`) and boots |
+| > 4.5 GiB | `disc.json` with `embedded: false` | push `disc/game.iso` to `getExternalFilesDir()/disc/game.iso` (adb), the app picks it up on next start |
+
+The merge runs on a background thread with live progress in the status
+overlay (never an ANR, never an invisible black screen: install, boot and
+error states are always on screen). Marker files key the installed image to
+the exact `disc.json`, so an APK update carrying a different disc
+re-installs automatically.
+
+Tuning knobs (CLI): `pnrecomp package --part-size <bytes>` (default
+256 MiB) and `--single-limit <bytes>` (default 1 GiB).

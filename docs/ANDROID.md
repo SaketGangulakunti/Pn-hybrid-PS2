@@ -10,9 +10,11 @@ apps/android/
                            sticks, full multitouch, PS2 pad bit layout
     SettingsActivity.kt    upscaler (1x-4x) + MSAA (off/2x/4x) controls
     HybridBridge.kt        JNI surface (init/installDisc/render/input/stats/scale/msaa)
-    ProjectInstaller.kt    validates a packaged project's manifest.json;
-                           copies the retained disc asset (disc/game.iso)
-                           into filesDir once per disc revision
+    ProjectInstaller.kt    reads manifest.json + disc.json from APK assets;
+                           installs the retained disc (single file, or MERGES
+                           the split parts on first launch with per-part
+                           sha256 verification), all on a background thread
+                           with progress
   app/src/main/cpp/
     CMakeLists.txt         NDK build: runtime + generated blocks + renderer
     pn_jni.cpp             JNI: EE thread, stats, renderer, input routing,
@@ -23,14 +25,22 @@ apps/android/
 
 ## Disc install flow (disc-recompiled projects)
 
-When the project was recompiled from a disc image, `pnrecomp package`
-embeds the normalized image as `assets/disc/game.iso` (+ `disc.json`
-metadata). At first launch:
+`pnrecomp package` embeds the normalized image in APK assets (+ `disc.json`
+metadata). Three modes:
+
+| image size | assets | first-launch install |
+| --- | --- | --- |
+| <= 1 GiB | `disc/game.iso` | streamed copy to filesDir |
+| 1 GiB..4.5 GiB | `disc/parts/pNNN.bin` + sha256 manifest | **merge**: every part streams into `filesDir/disc/game.iso.tmp`, is digested while copying (SHA-256 must match the manifest), the file is renamed atomically, then booted |
+| > 4.5 GiB | not embedded | app uses `getExternalFilesDir()/disc/game.iso` (adb push), shows the exact expected path on screen when missing |
 
 ```
-ProjectInstaller.install()    copies assets/disc/game.iso -> filesDir/disc/
-                               (skipped when disc.json metadata is unchanged)
+ProjectInstaller.install()    background thread: copy or merge parts
+                               (progress -> status overlay), marker file
+                               keys the image to disc.json (APK updates
+                               with a new disc re-install automatically)
 MainActivity                   HybridBridge.nativeInstallDisc(filesDir path)
+                               then nativeInit() -> EE thread boots
 pn_jni.cpp                     fopen + mmap (read-only, zero copy)
                                -> pnrt_install_disc(bytes, len)
 pnrt/pn_disc.c                 PVD parse: volume id, boot chain logged;
