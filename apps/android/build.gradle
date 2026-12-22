@@ -1,33 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 plugins {
     id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
 }
 
 android {
-    namespace 'com.pnhybrid.app'
+    namespace 'com.pnhybrid.app'      // AGP 7.4: used for R classes here
     compileSdk 34
-    ndkVersion '27.0.12077973'
 
     defaultConfig {
         applicationId "com.pnhybrid.app"
-        minSdk 28          // Vulkan 1.1 + vulkan compute widely available
+        minSdk 28
         targetSdk 34
         versionCode 1
-        versionName "1.4.0"
-        externalNativeBuild {
-            cmake {
-                // generated/pn_blocks.s + pn_image.bin are placed by
-                // `pnrecomp package --target apk` before this build runs.
-                arguments '-DPN_ENABLE_PLAY=OFF'
-            }
-        }
+        versionName "1.5.0"
     }
 
-    externalNativeBuild {
-        cmake {
-            path 'src/main/cpp/CMakeLists.txt'
-            version '3.22.1'
+    // libpnhybrid.so is linked by `pnrecomp package` (bundled aarch64
+    // assembler/linker against the frozen-ABI stub libs) and dropped in
+    // src/main/jniLibs/arm64-v8a - Gradle only packages it.
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['src/main/jniLibs']
+            assets.srcDirs = ['src/main/assets']
         }
     }
 
@@ -38,38 +32,26 @@ android {
         }
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
-                          'proguard-rules.pro'
         }
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
     }
-    kotlinOptions { jvmTarget = '17' }
 
     // the ELF-shaped binaries the pipeline ships never need packaging
     packagingOptions {
         resources { excludes += ['META-INF/*', 'pn_image.bin'] }
     }
-    // disc images and their split parts (assets/disc/parts/*.bin) must be
-    // stored UNCOMPRESSED inside the APK: they are mmapped / streamed
-    // directly, and the first-launch merge reads them sequentially -
-    // inflating 1+ GiB on every read would double the storage cost and
-    // halve the install speed.
+    // disc images and their split parts must be stored UNCOMPRESSED:
+    // they are streamed/mmapped directly by the runtime.
     androidResources {
         noCompress.addAll(['iso', 'bin'])
-    }
-    sourceSets {
-        main {
-            // the embedded initial image is consumed by the native build
-            assets.srcDirs += ['src/main/assets']
-        }
     }
 }
 
 dependencies {
-    implementation 'androidx.core:core-ktx:1.13.1'
-    implementation 'androidx.appcompat:appcompat:1.7.0'
+    // intentionally EMPTY: no androidx, no kotlin - the app uses
+    // framework widgets only (android.app.Activity / android:Theme.Material)
 }
