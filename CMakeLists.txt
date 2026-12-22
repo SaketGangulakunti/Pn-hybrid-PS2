@@ -17,21 +17,25 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(PN_ENABLE_QT "build the Qt6 GUI" OFF)
 option(PN_ENABLE_TESTS "build unit + E2E tests" ON)
 
-find_package(SQLite3 3.22 REQUIRED)
-find_package(ZLIB REQUIRED)
+# self-contained SQLite (public-domain amalgamation in third_party/sqlite)
+add_library(pn_sqlite STATIC third_party/sqlite/sqlite3.c)
+target_include_directories(pn_sqlite PUBLIC third_party/sqlite)
+target_compile_definitions(pn_sqlite PRIVATE SQLITE_THREADSAFE=0)
 
 # shared C ISA/runtime layer (also linked into every produced target)
 add_library(pnrt_c STATIC
   runtime/pn_decode.c
   runtime/pn_interp.c
-  runtime/pnrt.c
   runtime/pn_disc.c
+  runtime/pnrt.c
 )
 target_include_directories(pnrt_c PUBLIC runtime/include)
 
 # host recompiler library
 add_library(pnrecomp_core STATIC
   recomp/src/binary.cpp
+  recomp/src/disc.cpp
+  recomp/src/apksig.cpp
   recomp/src/mips.cpp
   recomp/src/analysis.cpp
   recomp/src/arm64.cpp
@@ -41,7 +45,7 @@ add_library(pnrecomp_core STATIC
 )
 target_include_directories(pnrecomp_core PUBLIC
   recomp/include runtime/include)
-target_link_libraries(pnrecomp_core PUBLIC SQLite::SQLite3 ZLIB::ZLIB pnrt_c)
+target_link_libraries(pnrecomp_core PUBLIC pn_sqlite pnrt_c)
 
 # CLI
 add_executable(pnrecomp tools/pnrecomp.cpp)
